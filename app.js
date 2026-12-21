@@ -246,3 +246,49 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installProm
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 populateLevels();renderCourses();chooseExercise();renderGlossary();renderProgress();themeInit();
 })();
+;(()=>{
+['https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js', 'https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js', 'https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js', 'https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js', 'https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js', 'https://cdn.plot.ly/plotly-2.35.2.min.js', 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'].forEach(src=>{const s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s);});
+const T={"Installer":"Install","Mon espace":"My space","Apprendre à son rythme":"Learn at your pace","Tableau de bord":"Dashboard","Laboratoire de calcul":"Math lab","Cours par niveau":"Courses by level","Boîte à outils":"Toolbox","Exercices":"Exercises","Mode examen":"Exam mode","Lexique":"Glossary","Ma progression":"My progress","Accueil":"Home","Calcul":"Solve","Cours":"Courses","Outils":"Tools","Suivi":"Progress","100 % gratuit":"100% free","BIENVENUE SUR TON ESPACE MATHÉMATIQUE":"WELCOME TO YOUR MATH SPACE","Comprendre. Calculer.":"Understand. Calculate.","Progresser.":"Improve.","Des outils, des cours et des exercices adaptés du collège au doctorat.":"Tools, courses and exercises from middle school to PhD.","Ouvrir le laboratoire":"Open the lab","TON ESPACE DE TRAVAIL":"YOUR WORKSPACE","Que souhaites-tu faire ?":"What would you like to do?","Étudier une expression":"Study an expression","Dérivées, racines, valeurs et courbes":"Derivatives, roots, values and curves","Apprendre une notion":"Learn a topic","Parcours du collège à l'université":"Paths from school to university","Faire des exercices":"Practise","Questions et corrections expliquées":"Questions with explained answers","Me préparer aux examens":"Prepare for exams","Entraînement chronométré":"Timed practice","PARCOURS":"PATHS","Du collège au doctorat":"From school to PhD","LABORATOIRE MATHÉMATIQUE":"MATH LAB","Calculer et explorer":"Calculate and explore","Expression, fonction ou équation":"Expression, function or equation","Analyser":"Analyse"};
+const R=Object.fromEntries(Object.entries(T).map(([a,b])=>[b,a]));
+let lang="fr";try{lang=localStorage.getItem("mmdj-lang")||"fr";}catch{}
+const fab=document.createElement("div");fab.className="fab";fab.innerHTML='<button id="langBtn" aria-label="Langue / Language"></button><button id="calcFab" aria-label="Calculer">ƒx</button>';document.body.appendChild(fab);
+function apply(){const d=lang==="en"?T:R,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(Object.hasOwn(d,k))n.nodeValue=n.nodeValue.replace(k,d[k]);}document.documentElement.lang=lang;document.getElementById("langBtn").textContent=lang==="fr"?"EN":"FR";}
+document.getElementById("langBtn").onclick=()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("mmdj-lang",lang);}catch{}apply();};
+document.getElementById("calcFab").onclick=()=>{document.querySelector('.nav-item[data-view="solver"]').click();document.getElementById("mathInput").focus();};
+apply();
+})();
+
+;(()=>{
+let deg=true,ans=0,mem=0,hist=[];try{hist=JSON.parse(localStorage.getItem("mmdj-calc"))||[];}catch{}
+function calc(src){
+ const t=src.match(/\d+(\.\d*)?|\.\d+|asin|acos|atan|sin|cos|tan|log|ln|Ans|[-+×÷^()!%π√e]/g)||[];
+ if(t.join("")!==src)throw 0;
+ let i=0;const rad=x=>deg?x*Math.PI/180:x,inv=x=>deg?x*180/Math.PI:x,zero=x=>Math.abs(x)<1e-12?0:x;
+ const F={sin:x=>zero(Math.sin(rad(x))),cos:x=>zero(Math.cos(rad(x))),tan:x=>deg&&Math.abs(x%180)===90?NaN:zero(Math.tan(rad(x))),asin:x=>inv(Math.asin(x)),acos:x=>inv(Math.acos(x)),atan:x=>inv(Math.atan(x)),log:Math.log10,ln:Math.log,"√":Math.sqrt};
+ const fact=n=>{if(n<0||n>170||!Number.isInteger(n))return NaN;let r=1;while(n>1)r*=n--;return r;};
+ const sum=()=>{let v=term();while(t[i]==="+"||t[i]==="-")v=t[i++]==="+"?v+term():v-term();return v;};
+ const term=()=>{let v=unary();for(;;){if(t[i]==="×"){i++;v*=unary();}else if(t[i]==="÷"){i++;v/=unary();}else if(t[i]!==undefined&&!"+-)^!%".includes(t[i]))v*=unary();else return v;}};
+ const unary=()=>t[i]==="-"?(i++,-unary()):power();
+ const power=()=>{let v=post();if(t[i]==="^"){i++;v=v**unary();}return v;};
+ const post=()=>{let v=atom();while(t[i]==="!"||t[i]==="%")v=t[i++]==="!"?fact(v):v/100;return v;};
+ const atom=()=>{const k=t[i++];if(k===undefined)throw 0;if(k==="("){const v=sum();if(t[i]===")")i++;else if(i<t.length)throw 0;return v;}if(k==="π")return Math.PI;if(k==="e")return Math.E;if(k==="Ans")return ans;if(F[k])return F[k](atom());const n=Number(k);if(Number.isNaN(n))throw 0;return n;};
+ const v=sum();if(i<t.length||!Number.isFinite(v))throw 0;return +v.toPrecision(12);
+}
+window.mmdjCalc=calc;
+const box=document.createElement("div");box.className="sci hidden";
+box.innerHTML='<div class="sci-head"><button data-k="DEG">DEG</button><b>MMDJ Calc</b><button data-k="close">✕</button></div><div class="sci-hist"></div><input readonly aria-label="Expression"><output>0</output><div class="sci-keys">'+["MC","MR","M+","AC","⌫","sin(","cos(","tan(","(",")","asin(","acos(","atan(","^","√(","ln(","log(","π","e","!","7","8","9","÷","%","4","5","6","×","Ans","1","2","3","-","x²","0",".","+","="].map(k=>`<button data-k="${k}"${k==="="?' class="eq"':""}>${k.replace("(","")||k}</button>`).join("")+"</div>";
+document.body.appendChild(box);
+const inp=box.querySelector("input"),out=box.querySelector("output"),h=box.querySelector(".sci-hist");
+const draw=()=>h.textContent=hist.slice(-3).join("\n");draw();
+box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;
+ if(k==="close")box.classList.add("hidden");
+ else if(k==="DEG"){deg=!deg;b.textContent=deg?"DEG":"RAD";}
+ else if(k==="AC"){inp.value="";out.textContent="0";}
+ else if(k==="⌫")inp.value=inp.value.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans|.)$/,"");
+ else if(k==="MC")mem=0;else if(k==="M+")mem+=ans;else if(k==="MR")inp.value+=mem<0?`(${mem})`:String(mem);
+ else if(k==="="){try{ans=calc(inp.value);out.textContent=ans;hist=[...hist,inp.value+" = "+ans].slice(-20);try{localStorage.setItem("mmdj-calc",JSON.stringify(hist));}catch{}draw();}catch{out.textContent="Erreur / Error";}}
+ else inp.value+=k==="x²"?"^2":k;
+ inp.scrollLeft=inp.scrollWidth;};
+const fab=document.getElementById("calcFab");fab.textContent="🧮";fab.onclick=()=>box.classList.toggle("hidden");
+})();
+
