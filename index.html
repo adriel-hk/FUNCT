@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b36">
+  <meta name="description" content="MMDJ FUNCT — plateforme gratuite d'apprentissage et d'outils mathématiques, du collège au doctorat.">
+  <title>MMDJ FUNCT V9</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="MMDJ FUNCT accueil"><span class="brand-mark">ƒ</span><span>MMDJ <b>FUNCT</b><small>LES MATHÉMATIQUES, À TA PORTÉE</small></span></a>
+  <div class="top-actions">
+    <button id="themeBtn" class="icon-btn" aria-label="Changer le thème">☾</button>
+    <button id="installBtn" class="button button-ghost hidden">Installer</button>
+  </div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="profile-card"><div class="avatar">M</div><div><b>Mon espace</b><small>Apprendre à son rythme</small></div></div>
+    <nav id="mainNav">
+      <button class="nav-item active" data-view="home">⌂ <span>Tableau de bord</span></button>
+      <button class="nav-item" data-view="solver">ƒ <span>Laboratoire de calcul</span></button>
+      <button class="nav-item" data-view="courses">▤ <span>Cours par niveau</span></button>
+      <button class="nav-item" data-view="tools">⚙ <span>Boîte à outils</span></button>
+      <button class="nav-item" data-view="practice">✎ <span>Exercices</span></button>
+      <button class="nav-item" data-view="exam">▣ <span>Mode examen</span></button>
+      <button class="nav-item" data-view="glossary">◇ <span>Lexique</span></button>
+      <button class="nav-item" data-view="progress">◷ <span>Ma progression</span></button>
+    </nav>
+    <div class="sidebar-note"><b>100 % gratuit</b><p>Les outils locaux fonctionnent sans compte. Une connexion est nécessaire pour charger les moteurs mathématiques externes.</p></div>
+  </aside>
+
+  <main class="content">
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <div><span class="eyebrow">BIENVENUE SUR TON ESPACE MATHÉMATIQUE</span><h1>Comprendre. Calculer.<br><em>Progresser.</em></h1>
+        <p>Des outils, des cours et des exercices adaptés du collège au doctorat.</p>
+        <button class="button button-primary" data-go="solver">Ouvrir le laboratoire <span>→</span></button></div>
+        <div class="hero-art"><div class="math-orbit orbit-one">∫</div><div class="math-orbit orbit-two">π</div><div class="math-orbit orbit-three">√x</div><div class="hero-formula">f(x) = x² + 2x + 1</div><div class="hero-axis"></div></div>
+      </div>
+      <div class="section-heading"><div><span class="eyebrow">TON ESPACE DE TRAVAIL</span><h2>Que souhaites-tu faire ?</h2></div></div>
+      <div class="feature-grid">
+        <button class="feature-card" data-go="solver"><span class="feature-icon">ƒx</span><b>Étudier une expression</b><small>Dérivées, racines, valeurs et courbes</small><span class="card-arrow">↗</span></button>
+        <button class="feature-card" data-go="courses"><span class="feature-icon">▤</span><b>Apprendre une notion</b><small>Parcours du collège à l'université</small><span class="card-arrow">↗</span></button>
+        <button class="feature-card" data-go="practice"><span class="feature-icon">✎</span><b>Faire des exercices</b><small>Questions et corrections expliquées</small><span class="card-arrow">↗</span></button>
+        <button class="feature-card" data-go="exam"><span class="feature-icon">▣</span><b>Me préparer aux examens</b><small>Entraînement chronométré</small><span class="card-arrow">↗</span></button>
+      </div>
+      <div class="section-heading"><div><span class="eyebrow">PARCOURS</span><h2>Du collège au doctorat</h2></div></div>
+      <div class="level-strip" id="homeLevels"></div>
+      <p class="disclaimer">MMDJ FUNCT est un outil pédagogique général. Les contenus universitaires avancés sont des parcours d'introduction et ne remplacent pas un cours, un enseignant ou une validation scientifique.</p>
+    </section>
+
+    <section class="view" id="view-solver">
+      <div class="page-title"><span class="eyebrow">LABORATOIRE MATHÉMATIQUE</span><h1>Calculer et explorer</h1><p>Saisis ton expression comme sur une feuille. Les notations courantes sont converties automatiquement.</p></div>
+      <div class="panel">
+        <label for="mathInput">Expression, fonction ou équation</label>
+        <div class="input-row"><input id="mathInput" type="text" placeholder="Ex. : 2x² + 3x + 5 = 0" autocomplete="off"><button id="analyzeBtn" class="button button-primary">Analyser</button></div>
+        <div class="quick-examples"><button data-example="x² - 4x + 3">x² − 4x + 3</button><button data-example="√(x+2)">√(x + 2)</button><button data-example="(x²+1)/(x-3)">(x² + 1)/(x − 3)</button><button data-example="sin(x)+cos(x)">sin(x) + cos(x)</button><button data-example="2x+3y=6">2x + 3y = 6</button></div>
+        <p class="field-help">Écris x², √(x), 2x, xy, π, sin(x), ln(x), des fractions ou des équations. Utilise * si une multiplication reste ambiguë.</p>
+        <div id="solverMessage" class="message hidden" role="status"></div>
+      </div>
+      <div id="solverResults" class="hidden">
+        <div class="result-grid">
+          <article class="result-card"><span>TYPE D'OBJET</span><b id="resultType">—</b></article>
+          <article class="result-card"><span>VARIABLES</span><b id="resultVars">—</b></article>
+          <article class="result-card"><span>FORME NORMALISÉE</span><b id="resultNormalized">—</b></article>
+        </div>
+        <div class="panel" id="symbolicPanel"><h2>Analyse symbolique</h2><div class="calculation-grid" id="symbolicResults"></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>Représentation graphique</h2><p id="graphCaption">Courbe sur un intervalle indicatif.</p></div></div><div id="mathGraph" class="graph"></div></div>
+        <div class="panel"><h2>Table de valeurs</h2><div class="table-wrap"><table><thead><tr><th>x</th><th>f(x)</th><th>f'(x)</th><th>Signe de f'(x)</th></tr></thead><tbody id="valueRows"></tbody></table></div></div>
+        <div class="panel">
+          <h2>Étude numérique sur un intervalle</h2>
+          <p class="muted">Choisis l'intervalle à étudier. Les tableaux ci-dessous sont des estimations numériques, pas des preuves formelles.</p>
+          <div class="filter-row">
+            <label for="studyMin">Début</label><input id="studyMin" type="number" step="any" value="-10">
+            <label for="studyMax">Fin</label><input id="studyMax" type="number" step="any" value="10">
+            <button id="runIntervalStudy" class="button button-primary" type="button">Étudier l'intervalle</button>
+          </div>
+          <div id="intervalSummary" class="notes"></div>
+          <div class="table-wrap"><table><thead><tr><th>Intervalle</th><th>Signe de f</th><th>Signe de f'</th><th>Variation estimée</th></tr></thead><tbody id="intervalRows"></tbody></table></div>
+        </div>
+        <div class="panel"><h2>Interprétation et limites de l'analyse</h2><div id="analysisNotes" class="notes"></div></div>
+      </div>
+      <p class="disclaimer">Un résultat « reconnu » signifie que la syntaxe a été comprise, pas que toutes les propriétés mathématiques ont été démontrées. Les racines symboliques et graphes numériques peuvent être incomplets pour certaines expressions.</p>
+    </section>
+
+    <section class="view" id="view-courses">
+      <div class="page-title"><span class="eyebrow">BIBLIOTHÈQUE PÉDAGOGIQUE</span><h1>Cours par niveau</h1><p>Choisis un parcours et explore les notions essentielles.</p></div>
+      <div class="filter-row"><label for="levelSelect">Niveau scolaire</label><select id="levelSelect"></select><input id="courseSearch" type="search" placeholder="Rechercher une notion…"></div>
+      <div id="courseList" class="course-grid"></div>
+      <div id="courseDetail" class="panel hidden"></div>
+      <p class="disclaimer">Les programmes varient selon les pays, séries et établissements. Les parcours proposés sont une base générale à adapter au programme officiel suivi par l'apprenant.</p>
+    </section>
+
+    <section class="view" id="view-tools">
+      <div class="page-title"><span class="eyebrow">OUTILS MATHÉMATIQUES</span><h1>Boîte à outils</h1><p>Calcul symbolique, matrices, statistiques et intégration numérique.</p></div>
+      <div class="panel"><h2>Calcul symbolique</h2><p class="muted">Saisis une expression en x. Les résultats dépendent du moteur symbolique chargé.</p><label for="symbolicInput">Expression ou équation</label><input id="symbolicInput" placeholder="Ex. : x^3 - 2x + 1"><div class="button-row"><button id="symSimplify" class="button button-primary">Simplifier</button><button id="symDerivative" class="button button-light">Dériver</button><button id="symIntegral" class="button button-light">Primitive</button><button id="symSolve" class="button button-light">Résoudre = 0</button></div><div id="symbolicToolResult" class="solution hidden" aria-live="polite"></div></div>
+      <div class="panel"><h2>Intégrale définie (approximation)</h2><p class="muted">Méthode des trapèzes, pour une fonction réelle intégrable sur l'intervalle.</p><div class="filter-row"><input id="integralExpr" placeholder="f(x) = x^2"><input id="integralA" type="number" step="any" value="0" aria-label="Borne a"><input id="integralB" type="number" step="any" value="1" aria-label="Borne b"><button id="integralCalc" class="button button-primary">Calculer</button></div><div id="integralResult" class="notes"></div></div>
+      <div class="panel"><h2>Matrices</h2><p class="muted">Entre une matrice au format [[1,2],[3,4]].</p><div class="filter-row"><input id="matrixInput" value="[[1,2],[3,4]]" aria-label="Matrice"><button id="matrixCalc" class="button button-primary">Calculer</button></div><div id="matrixResult" class="notes"></div></div>
+      <div class="panel"><h2>Statistiques descriptives</h2><label for="statsInput">Série de nombres séparés par des virgules ou espaces</label><input id="statsInput" placeholder="12, 15, 13, 18, 10"><button id="statsCalc" class="button button-primary">Analyser la série</button><div id="statsResult" class="notes"></div></div>
+      <div class="panel"><h2>Géométrie plane</h2><p class="muted">Calculs usuels pour cercle, rectangle et triangle.</p><div class="filter-row"><label for="geoShape">Figure</label><select id="geoShape"><option value="circle">Cercle</option><option value="rectangle">Rectangle</option><option value="triangle">Triangle (3 côtés)</option></select><input id="geoA" type="number" min="0" step="any" placeholder="Rayon / longueur / côté a"><input id="geoB" type="number" min="0" step="any" placeholder="Largeur / côté b"><input id="geoC" type="number" min="0" step="any" placeholder="Côté c (triangle)"><button id="geoCalc" class="button button-primary">Calculer</button></div><div id="geoResult" class="notes"></div></div>
+      <div class="panel"><h2>Conversions d'unités</h2><div class="filter-row"><input id="convertValue" type="number" step="any" value="1" aria-label="Valeur"><select id="convertKind"><option value="length">Longueur</option><option value="mass">Masse</option><option value="time">Temps</option><option value="temperature">Température</option></select><select id="convertFrom" aria-label="Unité de départ"></select><span>→</span><select id="convertTo" aria-label="Unité d'arrivée"></select><button id="convertCalc" class="button button-primary">Convertir</button></div><div id="convertResult" class="notes"></div></div>
+      <div class="panel"><h2>Arithmétique</h2><p class="muted">PGCD, PPCM, primalité et factorielle pour des entiers.</p><div class="filter-row"><input id="arithA" type="number" step="1" value="84" aria-label="Premier entier"><input id="arithB" type="number" step="1" value="30" aria-label="Deuxième entier"><button id="arithCalc" class="button button-primary">Analyser</button></div><div id="arithResult" class="notes"></div></div>
+      <div class="panel"><h2>Dénombrement</h2><p class="muted">Calcul de n!, arrangements A(n,k) et combinaisons C(n,k), pour de petites valeurs entières.</p><div class="filter-row"><input id="combN" type="number" min="0" max="170" value="5" aria-label="n"><input id="combK" type="number" min="0" max="170" value="2" aria-label="k"><button id="combCalc" class="button button-primary">Calculer</button></div><div id="combResult" class="notes"></div></div>
+      <div class="panel"><h2>Graphique de surface 3D</h2><p class="muted">Trace z = f(x,y) sur un domaine rectangulaire. Le rendu est numérique.</p><div class="tool-grid"><label>f(x,y)<input id="surfaceExpr" value="sin(x)*cos(y)" placeholder="x^2-y^2"></label><label>x minimum<input id="surfaceXMin" type="number" value="-5" step="any"></label><label>x maximum<input id="surfaceXMax" type="number" value="5" step="any"></label><label>y minimum<input id="surfaceYMin" type="number" value="-5" step="any"></label><label>y maximum<input id="surfaceYMax" type="number" value="5" step="any"></label></div><button id="surfaceCalc" class="button button-primary">Tracer la surface</button><div id="surfaceGraph" class="graph"></div><div id="surfaceResult" class="notes"></div></div>
+      <div class="panel"><h2>Vecteurs en 2D et 3D</h2><p class="muted">Coordonnées séparées par des virgules. Les deux vecteurs doivent avoir la même dimension.</p><div class="tool-grid"><label>Vecteur u<input id="vectorU" value="1,2,3"></label><label>Vecteur v<input id="vectorV" value="3,1,2"></label></div><button id="vectorCalc" class="button button-primary">Calculer les opérations</button><div id="vectorResult" class="notes"></div></div>
+      <div class="panel"><h2>Nombres complexes</h2><p class="muted">Utilise la notation a + bi, par exemple 2+3i et 1-i.</p><div class="tool-grid"><label>Nombre complexe z₁<input id="complexA" value="2+3i"></label><label>Nombre complexe z₂<input id="complexB" value="1-i"></label></div><button id="complexCalc" class="button button-primary">Calculer</button><div id="complexResult" class="notes"></div></div>
+      <div class="panel"><h2>Dérivées partielles et gradient</h2><p class="muted">Pour une fonction f(x,y), calcule les dérivées partielles symboliques si le moteur le permet.</p><label for="partialExpr">f(x,y)</label><input id="partialExpr" value="x^2*y + sin(y)" placeholder="x^2*y + sin(y)"><button id="partialCalc" class="button button-primary">Calculer le gradient</button><div id="partialResult" class="notes"></div></div>
+      <div class="panel"><h2>Reconnaissance de texte sur une photo (expérimentale)</h2><p class="muted">Choisis une photo nette contenant du texte mathématique imprimé. L'OCR peut confondre les symboles et ne garantit pas une formule correcte. L'écriture manuscrite est peu fiable.</p><input id="ocrFile" type="file" accept="image/*" capture="environment"><button id="ocrRun" class="button button-primary">Lire la photo</button><div id="ocrStatus" class="notes" aria-live="polite"></div><textarea id="ocrText" rows="4" placeholder="Le texte reconnu apparaîtra ici"></textarea><button id="ocrUse" class="button button-light">Envoyer le texte vers le laboratoire</button></div>
+      <div class="panel"><h2>Exporter / imprimer un travail</h2><p class="muted">Ouvre la boîte d'impression du navigateur. Tu peux choisir « Enregistrer au format PDF ».</p><button id="printWork" class="button button-primary">Imprimer ou enregistrer en PDF</button></div>
+      <p class="disclaimer">Les intégrales numériques sont des approximations. Les matrices doivent être de dimensions compatibles. Les outils de géométrie et de dénombrement appliquent leurs hypothèses indiquées. Ces outils ne remplacent pas une démonstration mathématique.</p>
+    </section>
+
+    <section class="view" id="view-practice">
+      <div class="page-title"><span class="eyebrow">ENTRAÎNEMENT</span><h1>Exercices</h1><p>Entraîne-toi, vérifie ta réponse et consulte la correction.</p></div>
+      <div class="filter-row"><label for="practiceLevel">Niveau</label><select id="practiceLevel"></select><button id="newExercise" class="button button-primary">Nouvel exercice</button></div>
+      <div class="panel exercise-panel"><span class="eyebrow" id="exerciseTopic">EXERCICE</span><h2 id="exerciseQuestion">Chargement…</h2><label for="exerciseAnswer">Ta réponse</label><input id="exerciseAnswer" placeholder="Saisis ta réponse"><div class="button-row"><button id="checkAnswer" class="button button-primary">Vérifier</button><button id="showSolution" class="button button-light">Voir la correction</button></div><div id="exerciseFeedback" class="message hidden"></div><div id="exerciseSolution" class="solution hidden"></div></div>
+    </section>
+
+    <section class="view" id="view-exam">
+      <div class="page-title"><span class="eyebrow">PRÉPARATION</span><h1>Mode examen</h1><p>Une courte série d'entraînement sans note officielle.</p></div>
+      <div class="panel"><div class="exam-top"><div><span class="eyebrow">SESSION D'ENTRAÎNEMENT</span><h2 id="examStatus">Prêt à commencer ?</h2></div><div class="timer" id="examTimer">10:00</div></div><p id="examPrompt">Lance une session de cinq questions pour tester tes connaissances.</p><button id="startExam" class="button button-primary">Commencer</button><div id="examArea" class="hidden"><div class="progress-track"><div id="examProgress" class="progress-fill"></div></div><div id="examQuestion" class="exam-question"></div><div id="examOptions" class="options"></div><button id="nextExam" class="button button-primary">Question suivante</button></div><div id="examResult" class="solution hidden"></div></div>
+    </section>
+
+    <section class="view" id="view-glossary">
+      <div class="page-title"><span class="eyebrow">DICTIONNAIRE</span><h1>Lexique mathématique</h1><p>Retrouve rapidement la définition d'un terme.</p></div>
+      <input id="glossarySearch" type="search" placeholder="Rechercher : fonction, dérivée, vecteur…">
+      <div id="glossaryList" class="glossary-list"></div>
+    </section>
+
+    <section class="view" id="view-progress">
+      <div class="page-title"><span class="eyebrow">SUIVI PERSONNEL</span><h1>Ma progression</h1><p>Les résultats sont enregistrés localement sur cet appareil.</p></div>
+      <div class="result-grid"><article class="result-card"><span>EXERCICES CORRIGÉS</span><b id="progressCount">0</b></article><article class="result-card"><span>BONNES RÉPONSES</span><b id="progressCorrect">0</b></article><article class="result-card"><span>TAUX DE RÉUSSITE</span><b id="progressRate">0 %</b></article></div>
+      <div class="panel"><h2>Historique récent</h2><div id="progressHistory" class="notes">Aucune activité enregistrée pour le moment.</div><div class="button-row"><button id="resetProgress" class="button button-light">Effacer ma progression locale</button><button id="exportBackup" class="button button-primary">Exporter ma sauvegarde</button><label class="button button-light file-button" for="importBackup">Importer une sauvegarde</label><input id="importBackup" type="file" accept="application/json,.json" hidden></div><p id="backupStatus" class="notes" role="status" aria-live="polite">La sauvegarde contient uniquement les préférences et la progression de cet appareil.</p></div>
+    </section>
+
+    <footer class="footer">MMDJ FUNCT V9 · Édition gratuite · Apprendre les mathématiques à chaque étape.</footer>
+  </main>
+</div>
+<div class="mobile-nav"><button data-view="home">⌂<small>Accueil</small></button><button data-view="solver">ƒx<small>Calcul</small></button><button data-view="courses">▤<small>Cours</small></button><button data-view="tools">⚙<small>Outils</small></button><button data-view="practice">✎<small>Exercices</small></button><button data-view="progress">◷<small>Suivi</small></button></div>
+</body>
+</html>
